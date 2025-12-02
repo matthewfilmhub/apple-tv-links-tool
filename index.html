@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple TV Storefront Link Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #000000;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            border-bottom: 4px solid #ff6b35;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.4);
+            background: #ff5722;
+        }
+
+        .btn-secondary {
+            background: #2d2d2d;
+            color: white;
+            border: 2px solid #4a4a4a;
+        }
+
+        .btn-secondary:hover {
+            background: #3d3d3d;
+            border-color: #ff6b35;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b35;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .results-header h2 {
+            color: #333;
+            font-size: 22px;
+        }
+
+        .stats {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .links-list {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+        }
+
+        .link-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .link-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .link-item:last-child {
+            border-bottom: none;
+        }
+
+        .link-info {
+            flex: 1;
+        }
+
+        .country-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .country-code {
+            color: #999;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .link-url {
+            color: #ff6b35;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #f0f0f0;
+            color: #333;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #ff6b35;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-unavailable {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .example {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .example strong {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .link-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .link-actions {
+                width: 100%;
+            }
+
+            .icon-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Apple TV Link Generator</h1>
+            <p>Generate storefront links for all Apple TV regions</p>
+            <p style="font-size: 12px; margin-top: 15px; opacity: 0.7;">Powered by Filmhub</p>
+        </div>
+
+        <div class="content">
+            <div class="input-group">
+                <label for="appleUrl">Apple TV URL</label>
+                <input 
+                    type="text" 
+                    id="appleUrl" 
+                    placeholder="https://tv.apple.com/us/movie/example-title/umc.cmc.123456"
+                >
+                <div class="example">
+                    <strong>Example:</strong> Paste any Apple TV link (from US, UK, or any region)
+                </div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="verifyLinks">
+                <label for="verifyLinks">Verify availability (takes longer)</label>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="generateBtn">Generate Links</button>
+                <button class="btn-secondary" id="exportBtn" style="display: none;">Export to CSV</button>
+                <button class="btn-secondary" id="copyAllBtn" style="display: none;">Copy All Links</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Generating links<span id="loadingText">...</span></p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="results" id="results">
+                <div class="results-header">
+                    <h2>Storefront Links</h2>
+                    <div class="stats" id="stats"></div>
+                </div>
+
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchCountry" 
+                        placeholder="Search by country name..."
+                    >
+                </div>
+
+                <div class="links-list" id="linksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STOREFRONTS = {
+            'us': 'United States',
+            'gb': 'United Kingdom',
+            'ca': 'Canada',
+            'au': 'Australia',
+            'de': 'Germany',
+            'fr': 'France',
+            'es': 'Spain',
+            'it': 'Italy',
+            'jp': 'Japan',
+            'br': 'Brazil',
+            'mx': 'Mexico',
+            'nl': 'Netherlands',
+            'se': 'Sweden',
+            'no': 'Norway',
+            'dk': 'Denmark',
+            'fi': 'Finland',
+            'ch': 'Switzerland',
+            'at': 'Austria',
+            'be': 'Belgium',
+            'ie': 'Ireland',
+            'nz': 'New Zealand',
+            'in': 'India',
+            'sg': 'Singapore',
+            'hk': 'Hong Kong',
+            'tw': 'Taiwan',
+            'kr': 'South Korea',
+            'za': 'South Africa',
+            'ae': 'United Arab Emirates',
+            'sa': 'Saudi Arabia',
+            'il': 'Israel',
+            'tr': 'Turkey',
+            'pl': 'Poland',
+            'ru': 'Russia',
+            'cz': 'Czech Republic',
+            'hu': 'Hungary',
+            'ro': 'Romania',
+            'gr': 'Greece',
+            'pt': 'Portugal',
+            'ar': 'Argentina',
+            'cl': 'Chile',
+            'co': 'Colombia',
+            'pe': 'Peru',
+            'id': 'Indonesia',
+            'my': 'Malaysia',
+            'th': 'Thailand',
+            'ph': 'Philippines',
+            'vn': 'Vietnam',
+        };
+
+        let currentLinks = [];
+
+        function parseAppleTVUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                const pathParts = urlObj.pathname.split('/').filter(p => p);
+                
+                if (pathParts.length < 3) {
+                    throw new Error('Invalid Apple TV URL format');
+                }
+                
+                const contentType = pathParts[1];
+                const titleSlug = pathParts[2];
+                const titleId = pathParts[3];
+                
+                if (!titleId) {
+                    throw new Error('Could not extract title ID from URL');
+                }
+                
+                return { contentType, titleSlug, titleId };
+            } catch (e) {
+                throw new Error('Invalid URL. Please provide a valid Apple TV link.');
+            }
+        }
+
+        function generateStorefrontUrl(countryCode, contentType, titleSlug, titleId) {
+            return `https://tv.apple.com/${countryCode}/${contentType}/${titleSlug}/${titleId}`;
+        }
+
+        async function verifyUrl(url) {
+            try {
+                const response = await fetch(`/api/verify?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+                return data.available;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('error');
+            errorEl.textContent = message;
+            errorEl.classList.add('active');
+            setTimeout(() => {
+                errorEl.classList.remove('active');
+            }, 5000);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Could add a toast notification here
+            });
+        }
+
+        function renderLinks(links) {
+            const listEl = document.getElementById('linksList');
+            listEl.innerHTML = '';
+            
+            links.forEach(link => {
+                const item = document.createElement('div');
+                item.className = 'link-item';
+                
+                let statusBadge = '';
+                if (link.hasOwnProperty('available')) {
+                    const badgeClass = link.available ? 'status-available' : 'status-unavailable';
+                    const badgeText = link.available ? '✓ Available' : '✗ Unavailable';
+                    statusBadge = `<span class="status-badge ${badgeClass}">${badgeText}</span>`;
+                }
+                
+                item.innerHTML = `
+                    <div class="link-info">
+                        <div class="country-name">
+                            ${link.country}
+                            <span class="country-code">${link.countryCode.toUpperCase()}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="link-url">${link.url}</div>
+                    </div>
+                    <div class="link-actions">
+                        <button class="icon-btn" onclick="copyToClipboard('${link.url}')">📋 Copy</button>
+                        <button class="icon-btn" onclick="window.open('${link.url}', '_blank')">🔗 Open</button>
+                    </div>
+                `;
+                
+                listEl.appendChild(item);
+            });
+        }
+
+        function filterLinks(searchTerm) {
+            const filtered = currentLinks.filter(link => 
+                link.country.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                link.countryCode.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            renderLinks(filtered);
+        }
+
+        function exportToCSV() {
+            const headers = currentLinks[0].hasOwnProperty('available') 
+                ? ['Country', 'Country Code', 'URL', 'Available']
+                : ['Country', 'Country Code', 'URL'];
+            
+            const rows = currentLinks.map(link => {
+                const row = [link.country, link.countryCode, link.url];
+                if (link.hasOwnProperty('available')) {
+                    row.push(link.available ? 'Yes' : 'No');
+                }
+                return row;
+            });
+            
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'apple-tv-links.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function copyAllLinks() {
+            const allUrls = currentLinks.map(link => link.url).join('\n');
+            copyToClipboard(allUrls);
+            alert('All links copied to clipboard!');
+        }
+
+        async function generateLinks() {
+            const urlInput = document.getElementById('appleUrl').value.trim();
+            const verify = document.getElementById('verifyLinks').checked;
+            
+            if (!urlInput) {
+                showError('Please enter an Apple TV URL');
+                return;
+            }
+            
+            try {
+                const { contentType, titleSlug, titleId } = parseAppleTVUrl(urlInput);
+                
+                document.getElementById('generateBtn').disabled = true;
+                document.getElementById('loading').classList.add('active');
+                document.getElementById('results').classList.remove('active');
+                document.getElementById('exportBtn').style.display = 'none';
+                document.getElementById('copyAllBtn').style.display = 'none';
+                
+                currentLinks = [];
+                
+                const storefrontEntries = Object.entries(STOREFRONTS);
+                let completed = 0;
+                
+                for (const [countryCode, countryName] of storefrontEntries) {
+                    const url = generateStorefrontUrl(countryCode, contentType, titleSlug, titleId);
+                    
+                    const linkData = {
+                        country: countryName,
+                        countryCode: countryCode,
+                        url: url
+                    };
+                    
+                    if (verify) {
+                        const loadingText = document.getElementById('loadingText');
+                        loadingText.textContent = ` (${completed + 1}/${storefrontEntries.length})`;
+                        linkData.available = await verifyUrl(url);
+                    }
+                    
+                    currentLinks.push(linkData);
+                    completed++;
+                }
+                
+                renderLinks(currentLinks);
+                
+                const availableCount = verify 
+                    ? currentLinks.filter(l => l.available).length 
+                    : null;
+                
+                const statsText = verify 
+                    ? `${availableCount} of ${currentLinks.length} available`
+                    : `${currentLinks.length} storefronts`;
+                
+                document.getElementById('stats').textContent = statsText;
+                document.getElementById('results').classList.add('active');
+                document.getElementById('exportBtn').style.display = 'block';
+                document.getElementById('copyAllBtn').style.display = 'block';
+                
+            } catch (e) {
+                showError(e.message);
+            } finally {
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('loadingText').textContent = '...';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('generateBtn').addEventListener('click', generateLinks);
+        document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+        document.getElementById('copyAllBtn').addEventListener('click', copyAllLinks);
+        document.getElementById('searchCountry').addEventListener('input', (e) => {
+            filterLinks(e.target.value);
+        });
+        
+        document.getElementById('appleUrl').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateLinks();
+            }
+        });
+    </script>
+</body>
+</html>
